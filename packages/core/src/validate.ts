@@ -1,0 +1,80 @@
+import type { ArchitectureSpec } from './types';
+
+export type IssueCode =
+  | 'duplicate-id'
+  | 'unknown-node'
+  | 'unknown-edge'
+  | 'unknown-group'
+  | 'position-collision'
+  | 'invalid-position'
+  | 'empty';
+
+export interface SpecIssue {
+  code: IssueCode;
+  /** Where the problem is, e.g. "edges[2].to" or "flows[0].steps[1].nodes[0]". */
+  path: string;
+  message: string;
+}
+
+export interface ValidationResult {
+  ok: boolean;
+  issues: SpecIssue[];
+}
+
+/**
+ * Checks a spec before it is drawn: duplicate ids; edges, groups and flow
+ * steps that name nodes, edges or groups that do not exist; two nodes on the
+ * same tier and lane; and tiers or lanes that are not whole numbers >= 0.
+ */
+export function validateSpec(spec: ArchitectureSpec): ValidationResult {
+  const issues: SpecIssue[] = [];
+  const add = (code: IssueCode, path: string, message: string) => issues.push({ code, path, message });
+
+  const unique = (items: { id: string }[], path: string, what: string) => {
+    const seen = new Set<string>();
+    items.forEach((it, i) => {
+      if (seen.has(it.id)) add('duplicate-id', `${path}[${i}].id`, `${what} id "${it.id}" is used more than once`);
+      seen.add(it.id);
+    });
+    return seen;
+  };
+
+  if (!spec.nodes.length) add('empty', 'nodes', 'the spec has no nodes');
+  const nodes = unique(spec.nodes, 'nodes', 'node');
+  const edges = unique(spec.edges, 'edges', 'edge');
+  const groups = unique(spec.groups, 'groups', 'group');
+  unique(spec.flows, 'flows', 'flow');
+
+  const cells = new Map<string, string>();
+  spec.nodes.forEach((n, i) => {
+    for (const key of ['tier', 'lane'] as const) {
+      const v = n[key];
+      if (!Number.isInteger(v) || v < 0) add('invalid-position', `nodes[${i}].${key}`, `node "${n.id}" has ${key} ${v}; use a whole number >= 0`);
+    }
+    const cell = `${n.tier}:${n.lane}`;
+    const other = cells.get(cell);
+    if (other !== undefined) add('position-collision', `nodes[${i}]`, `nodes "${other}" and "${n.id}" are both at tier ${n.tier}, lane ${n.lane}`);
+    else cells.set(cell, n.id);
+    if (n.group !== undefined && !groups.has(n.group)) add('unknown-group', `nodes[${i}].group`, `node "${n.id}" is in unknown group "${n.group}"`);
+  });
+
+  spec.edges.forEach((e, i) => {
+    for (const end of ['from', 'to'] as const) {
+      if (!nodes.has(e[end])) add('unknown-node', `edges[${i}].${end}`, `edge "${e.id}" ${end === 'from' ? 'starts' : 'ends'} at unknown node "${e[end]}"`);
+    }
+  });
+
+  spec.flows.forEach((f, fi) => {
+    unique(f.steps, `flows[${fi}].steps`, `step in flow "${f.id}"`);
+    f.steps.forEach((s, si) => {
+      s.nodes.forEach((id, k) => {
+        if (!nodes.has(id)) add('unknown-node', `flows[${fi}].steps[${si}].nodes[${k}]`, `step "${s.id}" of flow "${f.id}" names unknown node "${id}"`);
+      });
+      s.edges.forEach((id, k) => {
+        if (!edges.has(id)) add('unknown-edge', `flows[${fi}].steps[${si}].edges[${k}]`, `step "${s.id}" of flow "${f.id}" names unknown edge "${id}"`);
+      });
+    });
+  });
+
+  return { ok: issues.length === 0, issues };
+}
