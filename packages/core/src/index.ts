@@ -5,3 +5,7 @@ export { FlowPlayer } from './flowPlayer';
 export type { AttachOptions, FlowPlayerOptions, FlowPlayerState } from './flowPlayer';
 export { validateSpec } from './validate';
 export type { IssueCode, SpecIssue, ValidationResult } from './validate';
+export { blueprintTheme, describeDiagram, drawDiagram, drawLayout, KIND_LABEL, paperTheme, resolveTheme, THEMES, wrapLabel } from './draw';
+export type { AttrValue, DiagramTheme, DrawOptions, Highlight, SvgElement, ThemeName } from './draw';
+export { renderSvg, serializeSvg, themeCss } from './svg';
+export type { RenderSvgOptions } from './svg';
