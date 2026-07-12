@@ -19,6 +19,26 @@
         "default": "./dist/index.cjs"
       }
     },
+    "./three": {
+      "import": {
+        "types": "./dist/three/index.d.ts",
+        "default": "./dist/three/index.js"
+      },
+      "require": {
+        "types": "./dist/three/index.d.cts",
+        "default": "./dist/three/index.cjs"
+      }
+    },
+    "./three/kit": {
+      "import": {
+        "types": "./dist/three/kit.d.ts",
+        "default": "./dist/three/kit.js"
+      },
+      "require": {
+        "types": "./dist/three/kit.d.cts",
+        "default": "./dist/three/kit.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -34,18 +54,36 @@
     "archwalk": "workspace:^"
   },
   "peerDependencies": {
-    "react": ">=18"
+    "react": ">=18",
+    "three": ">=0.150",
+    "@react-three/fiber": "^8",
+    "@react-three/drei": "^9"
   },
   "devDependencies": {
+    "@react-three/drei": "9.122.0",
+    "@react-three/fiber": "8.18.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
+    "@types/three": "0.185.4",
     "jsdom": "^25.0.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "three": "0.185.1",
     "tsup": "^8.5.1",
     "typescript": "^5.5.3",
     "vitest": "^2.1.9"
+  },
+  "peerDependenciesMeta": {
+    "three": {
+      "optional": true
+    },
+    "@react-three/fiber": {
+      "optional": true
+    },
+    "@react-three/drei": {
+      "optional": true
+    }
   }
 }

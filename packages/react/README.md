@@ -9,6 +9,11 @@ React components for [archwalk](../core) diagrams.
   their connections. The step list is the keyboard surface (arrow keys), a live region announces each step,
   and autoplay holds on hover or focus, pauses off screen and never starts under reduced motion.
 - `useFlowWalk`, `FlowStepper`, `useDiagramSelection` and `useFlowPlayer` for building your own layout.
+- `@archwalk/react/three` (optional; peers `three`, `@react-three/fiber` 8, `@react-three/drei` 9):
+  `<Model3D spec theme>` shows a 3D model of the system. Without a `scene` it builds one from the spec
+  (tiers along x, lanes along z, a shape per node kind, edges on the floor, pulses on the current step).
+  three.js loads only when the model renders; WebGL-less or data-saving devices get your `fallback`.
+  Hand-made scenes use the primitives in `@archwalk/react/three/kit` and load with `React.lazy`.
 
 ```tsx
 import { FlowWalkthrough } from '@archwalk/react';
