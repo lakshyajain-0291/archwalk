@@ -31,7 +31,12 @@ describe('ArchitectureFigure', () => {
   it('has no hit boxes without onSelect, and an accessible name', () => {
     render(<ArchitectureFigure spec={spec} />);
     expect(document.querySelector('rect.n-hit')).toBeNull();
-    expect(screen.getByRole('img').getAttribute('aria-label')).toContain(spec.title);
+    const img = screen.getByRole('img');
+    const t = img.getAttribute('aria-labelledby')!;
+    const d = img.getAttribute('aria-describedby')!;
+    expect(document.getElementById(t)?.tagName).toBe('title');
+    expect(document.getElementById(t)?.textContent).toContain(spec.title);
+    expect(document.getElementById(d)?.textContent).toBe(spec.caption);
   });
 
   it('draws no pulse under reduced motion', () => {

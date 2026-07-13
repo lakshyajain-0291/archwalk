@@ -145,6 +145,7 @@ export function FlowWalkthrough({ spec, theme, figureClassName, className = 'aw-
           spec={spec}
           theme={theme}
           className={figureClassName}
+          description=""
           lit={step}
           pulse={Boolean(step)}
           markers={Boolean(step)}

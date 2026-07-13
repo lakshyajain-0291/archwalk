@@ -1,4 +1,4 @@
-import { createElement, useCallback, type ReactNode, type Ref, type SVGAttributes } from 'react';
+import { createElement, useCallback, useId, type ReactNode, type Ref, type SVGAttributes } from 'react';
 import {
   describeDiagram,
   drawLayout,
@@ -59,8 +59,10 @@ export interface ArchitectureFigureProps {
   frameClassName?: string;
   /** Receives the measuring <div>. */
   frameRef?: Ref<HTMLDivElement>;
-  /** Accessible name of the drawing (default: title and counts). */
+  /** Accessible name, rendered as the SVG's <title> (default: the spec title and its counts). */
   label?: string;
+  /** Longer text alternative, rendered as <desc> (default: the spec caption). Pass '' when the caption is already printed beside the figure. */
+  description?: string;
   /** Extra room under the drawing, in layout px, for an overlay. */
   extraHeight?: number;
   /** Drawn on top of the figure, in its coordinates. */
@@ -89,6 +91,7 @@ export function ArchitectureFigure({
   frameClassName,
   frameRef,
   label,
+  description,
   extraHeight = 0,
   overlay,
   svgProps,
@@ -103,6 +106,7 @@ export function ArchitectureFigure({
     },
     [ref, frameRef],
   );
+  const id = useId();
   const t = resolveTheme(theme);
   const scaled = preferWide && width >= 420 && width < WIDE_AT;
   const layout = width >= MIN_WIDTH ? layoutDiagram(spec, scaled ? WIDE_AT : width, { nodeHeight: t.nodeHeight }) : null;
@@ -110,6 +114,7 @@ export function ArchitectureFigure({
   let svg: ReactNode = null;
   if (layout) {
     const height = layout.height + extraHeight;
+    const desc = description ?? spec.caption;
     const elements = drawLayout(layout, { theme: t, lit, selected, markers, stepNumber, pulse: pulse && !reduced, drawLines, hits: Boolean(onSelect) });
     svg = (
       <svg
@@ -118,9 +123,12 @@ export function ArchitectureFigure({
         height={scaled ? (height * width) / layout.width : height}
         viewBox={`0 0 ${layout.width} ${height}`}
         role="img"
-        aria-label={label ?? describeDiagram(spec)}
+        aria-labelledby={`${id}-t`}
+        aria-describedby={desc ? `${id}-d` : undefined}
         {...svgProps}
       >
+        <title id={`${id}-t`}>{label ?? describeDiagram(spec)}</title>
+        {desc && <desc id={`${id}-d`}>{desc}</desc>}
         {elements.map((el, i) => toReact(el, onSelect, String(i)))}
         {overlay?.(layout, height)}
       </svg>
