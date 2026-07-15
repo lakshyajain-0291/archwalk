@@ -41,9 +41,22 @@
     },
     "./package.json": "./package.json"
   },
+  "typesVersions": {
+    "*": {
+      "three": [
+        "./dist/three/index.d.ts"
+      ],
+      "three/kit": [
+        "./dist/three/kit.d.ts"
+      ]
+    }
+  },
   "files": [
     "dist"
   ],
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "build": "tsup",
     "test": "vitest run",

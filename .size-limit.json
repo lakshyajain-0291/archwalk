@@ -1,0 +1,17 @@
+[
+  { "name": "archwalk", "path": "packages/core/dist/index.js", "limit": "8 kB", "gzip": true },
+  {
+    "name": "@archwalk/react (with archwalk, without react)",
+    "path": "packages/react/dist/index.js",
+    "limit": "12 kB",
+    "gzip": true,
+    "ignore": ["react", "react-dom", "react/jsx-runtime"]
+  },
+  {
+    "name": "@archwalk/react/three before a model loads (without react)",
+    "path": "packages/react/dist/three/index.js",
+    "limit": "4 kB",
+    "gzip": true,
+    "ignore": ["react", "react-dom", "react/jsx-runtime", "three", "@react-three/fiber", "@react-three/drei"]
+  }
+]
