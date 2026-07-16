@@ -9,13 +9,15 @@
     "lint": "pnpm -r lint",
     "playground": "pnpm --filter playground dev",
     "size": "size-limit",
-    "check:packages": "pnpm --filter archwalk --filter @archwalk/react exec sh -c \"publint && attw --pack .\""
+    "check:packages": "pnpm --filter archwalk --filter @archwalk/react exec sh -c \"publint && attw --pack .\"",
+    "changeset": "changeset"
   },
   "engines": {
     "node": ">=20"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
+    "@changesets/cli": "^3.1.0",
     "@size-limit/preset-small-lib": "^14.3.0",
     "publint": "^0.3.25",
     "size-limit": "^14.3.0"
