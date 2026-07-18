@@ -7,7 +7,8 @@ export type IssueCode =
   | 'unknown-group'
   | 'position-collision'
   | 'invalid-position'
-  | 'empty';
+  | 'empty'
+  | 'invalid-shape';
 
 export interface SpecIssue {
   code: IssueCode;
@@ -77,4 +78,57 @@ export function validateSpec(spec: ArchitectureSpec): ValidationResult {
   });
 
   return { ok: issues.length === 0, issues };
+}
+
+const KINDS = new Set(['client', 'service', 'worker', 'store', 'queue', 'external', 'cluster']);
+const STATUSES = new Set(['built', 'planned', 'design']);
+
+type Check = (v: unknown) => boolean;
+const str: Check = (v) => typeof v === 'string';
+const num: Check = (v) => typeof v === 'number' && Number.isFinite(v);
+const strs: Check = (v) => Array.isArray(v) && v.every(str);
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/**
+ * Checks untrusted input (parsed JSON, user edits) before anything reads it:
+ * every required field present with the right type, kinds and statuses from
+ * the known sets. Then runs validateSpec. Never throws.
+ */
+export function parseSpec(value: unknown): ValidationResult & { spec?: ArchitectureSpec } {
+  const issues: SpecIssue[] = [];
+  const bad = (path: string, message: string) => issues.push({ code: 'invalid-shape', path, message });
+  const fields = (o: unknown, path: string, required: Record<string, Check>, optional: Record<string, Check> = {}) => {
+    if (!isObj(o)) return bad(path, `${path || 'the spec'} must be an object`);
+    for (const [k, check] of Object.entries(required)) {
+      if (!(k in o)) bad(`${path ? `${path}.` : ''}${k}`, `missing "${k}"`);
+      else if (!check(o[k])) bad(`${path ? `${path}.` : ''}${k}`, `"${k}" has the wrong type`);
+    }
+    for (const [k, check] of Object.entries(optional)) {
+      if (k in o && o[k] !== undefined && !check(o[k])) bad(`${path ? `${path}.` : ''}${k}`, `"${k}" has the wrong type`);
+    }
+  };
+  const list = (o: Record<string, unknown>, key: string, each: (item: unknown, path: string) => void) => {
+    const v = o[key];
+    if (!Array.isArray(v)) return;
+    v.forEach((item, i) => each(item, `${key}[${i}]`));
+  };
+
+  fields(value, '', { id: str, title: str, caption: str, groups: Array.isArray, nodes: Array.isArray, edges: Array.isArray, flows: Array.isArray }, { meta: isObj });
+  if (!isObj(value)) return { ok: false, issues };
+  list(value, 'groups', (g, p) => fields(g, p, { id: str, label: str }));
+  list(value, 'nodes', (n, p) => {
+    fields(n, p, { id: str, label: str, kind: (k) => KINDS.has(k as string), tier: num, lane: num, description: str }, {
+      status: (s) => STATUSES.has(s as string),
+      group: str,
+      meta: isObj,
+    });
+  });
+  list(value, 'edges', (e, p) => fields(e, p, { id: str, from: str, to: str }, { label: str, protocol: str, sync: (b) => typeof b === 'boolean', meta: isObj }));
+  list(value, 'flows', (f, p) => {
+    fields(f, p, { id: str, title: str, steps: Array.isArray });
+    if (isObj(f) && Array.isArray(f.steps)) f.steps.forEach((s, i) => fields(s, `${p}.steps[${i}]`, { id: str, title: str, text: str, nodes: strs, edges: strs }));
+  });
+  if (issues.length) return { ok: false, issues };
+  const spec = value as unknown as ArchitectureSpec;
+  return { ...validateSpec(spec), spec };
 }

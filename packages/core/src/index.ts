@@ -3,7 +3,7 @@ export { layoutDiagram, neighbourhood, roundedPath, NARROW_BELOW } from './layou
 export type { DiagramLayout, LayoutEdge, LayoutGroup, LayoutNode, LayoutOptions, Point } from './layout';
 export { FlowPlayer } from './flowPlayer';
 export type { AttachOptions, FlowPlayerOptions, FlowPlayerState } from './flowPlayer';
-export { validateSpec } from './validate';
+export { parseSpec, validateSpec } from './validate';
 export type { IssueCode, SpecIssue, ValidationResult } from './validate';
 export { blueprintTheme, describeDiagram, drawDiagram, drawLayout, KIND_LABEL, paperTheme, resolveTheme, THEMES, wrapLabel } from './draw';
 export type { AttrValue, DiagramTheme, DrawOptions, Highlight, SvgElement, ThemeName } from './draw';
