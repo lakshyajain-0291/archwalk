@@ -1,7 +1,7 @@
 import type { ArchitectureSpec } from 'archwalk';
 
 /** A fictional system: a cache-first URL shortener. */
-export const URL_SHORTENER: ArchitectureSpec = {
+export const urlShortener: ArchitectureSpec = {
   id: 'url-shortener',
   title: 'Shortly: a cache-first URL shortener',
   caption:
