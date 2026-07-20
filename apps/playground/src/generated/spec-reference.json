@@ -1,0 +1,263 @@
+{
+  "header": "A system diagram as data. Nodes sit on a grid of tiers (columns in the wide layout, rows in the narrow one) and lanes (positions within a tier); edges join nodes; flows are narrated walks through the system, each step naming the nodes and edges it uses.",
+  "entries": [
+    {
+      "name": "ArchNodeKind",
+      "kind": "type",
+      "doc": "What a node is. It picks the shape: stores get a lid, clusters are stacked, clients a title bar, externals are dashed.",
+      "type": "'client' | 'service' | 'worker' | 'store' | 'queue' | 'external' | 'cluster'"
+    },
+    {
+      "name": "Meta",
+      "kind": "type",
+      "doc": "Free-form data for the host application (sources, review state, ...); archwalk ignores it.",
+      "type": "Record<string, unknown>"
+    },
+    {
+      "name": "ArchNode",
+      "kind": "interface",
+      "doc": "A component of the system.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "doc": "Unique among nodes; edges and flow steps refer to it."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "doc": "Shown in the box; wraps onto two lines when long."
+        },
+        {
+          "name": "kind",
+          "type": "ArchNodeKind",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "tier",
+          "type": "number",
+          "optional": false,
+          "doc": "Grid column in the wide layout (row in the narrow one)."
+        },
+        {
+          "name": "lane",
+          "type": "number",
+          "optional": false,
+          "doc": "Position within the tier (row in the wide layout). Two nodes may not share a tier and lane."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "optional": false,
+          "doc": "One sentence for the text list that mirrors the drawing."
+        },
+        {
+          "name": "status",
+          "type": "'built' | 'planned' | 'design'",
+          "optional": true,
+          "doc": "Shown as built, or drawn as planned / design-only."
+        },
+        {
+          "name": "group",
+          "type": "string",
+          "optional": true,
+          "doc": "Id of an ArchGroup that encloses this node."
+        },
+        {
+          "name": "meta",
+          "type": "Meta",
+          "optional": true,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "ArchEdge",
+      "kind": "interface",
+      "doc": "A connection. The drawing shows its number; the text list explains it.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "doc": "Unique among edges; flow steps refer to it."
+        },
+        {
+          "name": "from",
+          "type": "string",
+          "optional": false,
+          "doc": "Id of the node it starts at."
+        },
+        {
+          "name": "to",
+          "type": "string",
+          "optional": false,
+          "doc": "Id of the node it points to."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": true,
+          "doc": "What travels along it, e.g. \"lookup\"."
+        },
+        {
+          "name": "protocol",
+          "type": "string",
+          "optional": true,
+          "doc": "e.g. HTTPS, gRPC."
+        },
+        {
+          "name": "sync",
+          "type": "boolean",
+          "optional": true,
+          "doc": "Dashed when false (async, periodic or best-effort)."
+        },
+        {
+          "name": "meta",
+          "type": "Meta",
+          "optional": true,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "ArchGroup",
+      "kind": "interface",
+      "doc": "A labelled box drawn around the nodes that name it.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "FlowStep",
+      "kind": "interface",
+      "doc": "One step of a narrated flow: which nodes and edges are active, and what happens.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "doc": "Unique within its flow."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "optional": false,
+          "doc": "A word or two, shown in the step list."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "optional": false,
+          "doc": "What happens, shown while the step is current."
+        },
+        {
+          "name": "nodes",
+          "type": "string[]",
+          "optional": false,
+          "doc": "Ids of the nodes this step lights."
+        },
+        {
+          "name": "edges",
+          "type": "string[]",
+          "optional": false,
+          "doc": "Ids of the edges this step lights and numbers."
+        }
+      ]
+    },
+    {
+      "name": "ArchFlow",
+      "kind": "interface",
+      "doc": "A narrated walk through the system, e.g. \"Follow a link\".",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "steps",
+          "type": "FlowStep[]",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "ArchitectureSpec",
+      "kind": "interface",
+      "doc": "The whole diagram.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "optional": false,
+          "doc": "The accessible name of the drawing."
+        },
+        {
+          "name": "caption",
+          "type": "string",
+          "optional": false,
+          "doc": "One or two sentences: the figure's caption and its description for screen readers."
+        },
+        {
+          "name": "groups",
+          "type": "ArchGroup[]",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "nodes",
+          "type": "ArchNode[]",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "edges",
+          "type": "ArchEdge[]",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "flows",
+          "type": "ArchFlow[]",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "meta",
+          "type": "Meta",
+          "optional": true,
+          "doc": ""
+        }
+      ]
+    }
+  ]
+}
