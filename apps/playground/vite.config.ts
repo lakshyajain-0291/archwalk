@@ -6,6 +6,8 @@ const src = (p: string) => fileURLToPath(new URL(`../../packages/${p}`, import.m
 
 // The packages build from source here, like in the site.
 export default defineConfig({
+  // Relative asset paths and hash routes: the build works from any static host or subpath (GitHub Pages).
+  base: './',
   plugins: [react()],
   resolve: {
     alias: [
