@@ -2,6 +2,11 @@
 
 Architecture diagrams from a typed spec, with no runtime dependencies (about 7 kB gzipped).
 
+![A URL shortener drawn by archwalk, stepping through the redirect flow: each step lights the nodes and the numbered connection it uses](media/walkthrough.gif)
+
+The interactive figure above is `@archwalk/react`; this package is the part under it. The playground
+(`pnpm playground` in this repository) has an editor, a gallery and the docs.
+
 - **Spec:** nodes on a grid of tiers and lanes, edges between them, and narrated flows whose steps name
   the nodes and edges they use (`ArchitectureSpec`).
 - **Layout:** `layoutDiagram(spec, width)` returns node boxes, orthogonal edge routes, numbered edge
@@ -36,7 +41,19 @@ const layout = layoutDiagram(spec, 960); // { width, height, orientation, nodes,
 const svg = renderSvg(spec, { width: 960, theme: 'blueprint' });
 ```
 
-Status: 0.x, developed inside the casefolio workspace and not yet published.
+## Compared with Mermaid, D2 and LikeC4
+
+| | archwalk | Mermaid | D2 | LikeC4 / Structurizr |
+|---|---|---|---|---|
+| Layout | a tier/lane grid you choose | automatic | automatic | automatic |
+| On a phone | re-laid out: tiers become rows | scaled down | scaled down | depends on the viewer |
+| Step-through | narrated flows, keyboard, live region | no (for architecture) | boards on a timer | dynamic views |
+| Diagram kinds | architecture only | many | many | architecture (C4) |
+| Renders in GitHub Markdown | commit the SVG | yes | no | no |
+
+The others are more mature and do more; the playground's "Why not" page says when to pick which.
+
+Status: 0.x, developed inside the casefolio workspace and not yet published. The API may change before 1.0.
 
 ## License
 
