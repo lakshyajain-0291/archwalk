@@ -1,0 +1,22 @@
+name: Bug report
+description: Something draws or behaves wrongly
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: And what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: spec
+    attributes:
+      label: A spec that shows it
+      description: The smallest spec you can make, or a playground share link.
+      render: json
+  - type: input
+    id: version
+    attributes:
+      label: Versions
+      description: archwalk / @archwalk/react, React, and the browser
