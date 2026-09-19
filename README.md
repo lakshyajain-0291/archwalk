@@ -9,7 +9,7 @@ it at any width (tiers are columns on a desktop and rows on a phone), lights eac
 text list in step with the drawing for keyboards and screen readers. There is no layout engine to tune and no
 runtime dependency in the core.
 
-**[Playground and docs]({{PLAYGROUND_URL}})**: a gallery, a live editor and the docs.
+**[Playground and docs](https://lakshyajain-0291.github.io/archwalk/)**: a gallery, a live editor and the docs.
 
 | Package | What | Size (gzip) |
 | --- | --- | --- |
