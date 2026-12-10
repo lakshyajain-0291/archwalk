@@ -79,6 +79,24 @@ describe('FlowWalkthrough', () => {
     expect(live()).toContain(`Step ${n - 1} of ${n}`);
   });
 
+  it('exposes autoplay as one focused button with the current action', () => {
+    render(<FlowWalkthrough spec={spec} autoplay />);
+    const pause = screen.getByRole('button', { name: 'Pause' });
+    act(() => pause.focus());
+    expect(pause.hasAttribute('aria-pressed')).toBe(false);
+
+    fireEvent.click(pause);
+    const play = screen.getByRole('button', { name: 'Play' });
+    expect(play).toBe(pause);
+    expect(document.activeElement).toBe(play);
+    expect(play.hasAttribute('aria-pressed')).toBe(false);
+
+    fireEvent.click(play);
+    expect(screen.getByRole('button', { name: 'Pause' })).toBe(pause);
+    expect(document.activeElement).toBe(pause);
+    expect(pause.hasAttribute('aria-pressed')).toBe(false);
+  });
+
   it('advances on its own with autoplay, and Pause stops it', () => {
     vi.useFakeTimers();
     try {
