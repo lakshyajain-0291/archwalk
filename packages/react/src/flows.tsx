@@ -115,7 +115,7 @@ export function FlowStepper({ walk, className = 'aw-stepper' }: { walk: FlowWalk
           {stepIndex === null ? 'Start' : 'Next'}
         </button>
         {player && (
-          <button type="button" aria-pressed={!player.playing} onClick={() => player.setPlaying(!player.playing)}>
+          <button type="button" onClick={() => player.setPlaying(!player.playing)}>
             {player.playing ? 'Pause' : 'Play'}
           </button>
         )}
