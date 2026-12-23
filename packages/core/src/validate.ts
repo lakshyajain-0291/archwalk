@@ -86,7 +86,11 @@ const STATUSES = new Set(['built', 'planned', 'design']);
 type Check = (v: unknown) => boolean;
 const str: Check = (v) => typeof v === 'string';
 const num: Check = (v) => typeof v === 'number' && Number.isFinite(v);
-const strs: Check = (v) => Array.isArray(v) && v.every(str);
+const strs: Check = (v) => {
+  if (!Array.isArray(v)) return false;
+  for (let i = 0; i < v.length; i++) if (!str(v[i])) return false;
+  return true;
+};
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /**
@@ -107,26 +111,30 @@ export function parseSpec(value: unknown): ValidationResult & { spec?: Architect
       if (k in o && o[k] !== undefined && !check(o[k])) bad(`${path ? `${path}.` : ''}${k}`, `"${k}" has the wrong type`);
     }
   };
-  const list = (o: Record<string, unknown>, key: string, each: (item: unknown, path: string) => void) => {
-    const v = o[key];
+  const list = (v: unknown, path: string, each: (item: unknown, path: string) => void) => {
     if (!Array.isArray(v)) return;
-    v.forEach((item, i) => each(item, `${key}[${i}]`));
+    // Array.forEach skips holes; check every index before returning a typed spec.
+    for (let i = 0; i < v.length; i++) {
+      const itemPath = `${path}[${i}]`;
+      if (!(i in v)) return bad(itemPath, 'missing array item');
+      each(v[i], itemPath);
+    }
   };
 
   fields(value, '', { id: str, title: str, caption: str, groups: Array.isArray, nodes: Array.isArray, edges: Array.isArray, flows: Array.isArray }, { meta: isObj });
   if (!isObj(value)) return { ok: false, issues };
-  list(value, 'groups', (g, p) => fields(g, p, { id: str, label: str }));
-  list(value, 'nodes', (n, p) => {
+  list(value.groups, 'groups', (g, p) => fields(g, p, { id: str, label: str }));
+  list(value.nodes, 'nodes', (n, p) => {
     fields(n, p, { id: str, label: str, kind: (k) => KINDS.has(k as string), tier: num, lane: num, description: str }, {
       status: (s) => STATUSES.has(s as string),
       group: str,
       meta: isObj,
     });
   });
-  list(value, 'edges', (e, p) => fields(e, p, { id: str, from: str, to: str }, { label: str, protocol: str, sync: (b) => typeof b === 'boolean', meta: isObj }));
-  list(value, 'flows', (f, p) => {
+  list(value.edges, 'edges', (e, p) => fields(e, p, { id: str, from: str, to: str }, { label: str, protocol: str, sync: (b) => typeof b === 'boolean', meta: isObj }));
+  list(value.flows, 'flows', (f, p) => {
     fields(f, p, { id: str, title: str, steps: Array.isArray });
-    if (isObj(f) && Array.isArray(f.steps)) f.steps.forEach((s, i) => fields(s, `${p}.steps[${i}]`, { id: str, title: str, text: str, nodes: strs, edges: strs }));
+    if (isObj(f)) list(f.steps, `${p}.steps`, (s, path) => fields(s, path, { id: str, title: str, text: str, nodes: strs, edges: strs }));
   });
   if (issues.length) return { ok: false, issues };
   const spec = value as unknown as ArchitectureSpec;

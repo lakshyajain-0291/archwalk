@@ -77,6 +77,45 @@ describe('parseSpec', () => {
     expect(paths).toEqual(expect.arrayContaining(['nodes[1].kind', 'edges[0].from', 'flows[0].steps[2].text']));
   });
 
+  it.each(['groups', 'nodes', 'edges', 'flows'] as const)('rejects sparse %s arrays', (key) => {
+    const s = clone();
+    const index = s[key].length;
+    s[key].length++;
+    const r = parseSpec(s);
+    expect(r.ok).toBe(false);
+    expect(r.spec).toBeUndefined();
+    expect(r.issues).toContainEqual(expect.objectContaining({ code: 'invalid-shape', path: `${key}[${index}]` }));
+  });
+
+  it('reports the first hole without collecting an issue for every empty slot', () => {
+    const s = clone();
+    const index = s.nodes.length;
+    s.nodes.length += 1000;
+    expect(parseSpec(s)).toEqual({
+      ok: false,
+      issues: [{ code: 'invalid-shape', path: `nodes[${index}]`, message: 'missing array item' }],
+    });
+  });
+
+  it('rejects sparse flow steps', () => {
+    const s = clone();
+    const index = s.flows[0].steps.length;
+    s.flows[0].steps.length++;
+    const r = parseSpec(s);
+    expect(r.ok).toBe(false);
+    expect(r.spec).toBeUndefined();
+    expect(r.issues).toContainEqual(expect.objectContaining({ code: 'invalid-shape', path: `flows[0].steps[${index}]` }));
+  });
+
+  it.each(['nodes', 'edges'] as const)('rejects sparse flow step %s references', (key) => {
+    const s = clone();
+    s.flows[0].steps[0][key].length++;
+    const r = parseSpec(s);
+    expect(r.ok).toBe(false);
+    expect(r.spec).toBeUndefined();
+    expect(r.issues).toContainEqual(expect.objectContaining({ code: 'invalid-shape', path: `flows[0].steps[0].${key}` }));
+  });
+
   it('still reports reference errors once the shape is right', () => {
     const s = JSON.parse(JSON.stringify(URL_SHORTENER));
     s.edges[0].to = 'ghost';
